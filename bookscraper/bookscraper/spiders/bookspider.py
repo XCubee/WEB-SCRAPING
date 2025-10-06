@@ -6,7 +6,12 @@ class BookspiderSpider(scrapy.Spider):
     allowed_domains = ['books.toscrape.com']
     start_urls = ['https://books.toscrape.com/']
 
-    def parse(self, response):
+custom_settings = {
+    'FEEDS': {
+        'bookdata.json': {'format': 'json','overwrite': True},
+    }
+}
+def parse(self, response):
         books = response.css('article.product_pod')
         for book in books:
             relative_url = book.css('h3 a ::attr(href)').get()
@@ -26,7 +31,7 @@ class BookspiderSpider(scrapy.Spider):
             yield response.follow(next_page_url, callback=self.parse)
 
 
-    def parse_book_page(self, response):
+def parse_book_page(self, response):
 
         table_rows = response.css("table tr")
         book_item = BookItem()
